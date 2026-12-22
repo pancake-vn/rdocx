@@ -2617,7 +2617,10 @@ impl<'a> OdtArchive<'a> {
             let entry = archive.by_index(index).map_err(|error| {
                 odt_error(None, 0, format!("cannot index ODT archive: {error}"))
             })?;
-            let name = entry.name();
+            let name = entry.name().map_err(|error| {
+                odt_error(None, 0, format!("cannot read ODT entry name: {error}"))
+            })?;
+            let name = name.as_ref();
             validate_entry_name(name)?;
             if !entry.is_file() {
                 return Err(odt_error(Some(name), 0, "ODT entry is not a regular file"));
@@ -5186,7 +5189,7 @@ mod tests {
         .enumerate()
         {
             let entry = archive.by_index(index).unwrap();
-            assert_eq!(entry.name(), name);
+            assert_eq!(entry.name().unwrap(), name);
             assert_eq!(entry.name_raw(), name.as_bytes());
             assert_eq!(entry.compression(), compression);
             assert_eq!(entry.last_modified(), Some(zip::DateTime::DEFAULT));
@@ -5194,7 +5197,7 @@ mod tests {
             assert!(entry.is_file());
             assert!(!entry.encrypted());
             assert!(entry.comment().is_empty());
-            assert!(entry.extra_data().is_none_or(<[u8]>::is_empty));
+            assert!(entry.extra_data().is_none_or(|data| data.is_empty()));
             assert_eq!(
                 entry.data_start().unwrap() - entry.header_start(),
                 30 + entry.name_raw().len() as u64,

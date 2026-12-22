@@ -156,7 +156,7 @@ impl OpcPackage {
                     limit: limits.max_total_uncompressed_bytes,
                 });
             }
-            let name = normalize_part_name(entry.name());
+            let name = normalize_part_name(&entry.name()?);
             let name = name.strip_prefix('/').unwrap_or(&name).to_string();
             if !raw_part_identities.insert(name.to_ascii_lowercase()) {
                 return Err(OpcError::DuplicatePartName(name));
@@ -1905,7 +1905,7 @@ mod tests {
         let mut rebuilt = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
         for index in 0..source.len() {
             let mut entry = source.by_index(index).unwrap();
-            let name = entry.name().to_owned();
+            let name = entry.name().unwrap().into_owned();
             let mut data = Vec::new();
             std::io::Read::read_to_end(&mut entry, &mut data).unwrap();
             if name == "ppt/presentation.xml" {

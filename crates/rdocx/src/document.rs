@@ -42123,10 +42123,11 @@ mod odttf_tests {
             let mut file = archive.by_index(index).unwrap();
             let mut bytes = Vec::new();
             file.read_to_end(&mut bytes).unwrap();
-            if file.name() == "word/_rels/document.xml.rels" {
+            let name = file.name().unwrap().into_owned();
+            if name == "word/_rels/document.xml.rels" {
                 bytes = b"<Relationships".to_vec();
             }
-            entries.push((file.name().to_owned(), file.compression(), bytes));
+            entries.push((name, file.compression(), bytes));
         }
         let mut writer = ZipWriter::new(Cursor::new(Vec::new()));
         for (name, compression, bytes) in entries {

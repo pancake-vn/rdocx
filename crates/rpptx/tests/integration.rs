@@ -1054,7 +1054,7 @@ fn odp_packages_are_bounded_deterministic_and_manifest_complete() {
     assert_eq!(first, second);
     let mut archive = zip::ZipArchive::new(Cursor::new(&first)).unwrap();
     let mimetype = archive.by_index(0).unwrap();
-    assert_eq!(mimetype.name(), "mimetype");
+    assert_eq!(mimetype.name().unwrap(), "mimetype");
     assert_eq!(mimetype.compression(), zip::CompressionMethod::Stored);
     drop(mimetype);
     let manifest = {
@@ -27651,7 +27651,7 @@ fn no_op_save_preserves_every_unchanged_part() {
         let mut entries = BTreeMap::new();
         for index in 0..archive.len() {
             let mut entry = archive.by_index(index).unwrap();
-            let name = entry.name().to_owned();
+            let name = entry.name().unwrap().into_owned();
             let mut value = Vec::new();
             entry.read_to_end(&mut value).unwrap();
             entries.insert(name, value);
